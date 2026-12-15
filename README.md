@@ -1,8 +1,7 @@
 # Ranking topology-aware DNA probes using the stability of uninterrupted matched segments
 
 Reproducibility package for the manuscript *"Ranking topology-aware DNA probes
-using the stability of uninterrupted matched segments"* (Van der Snickt, Stulens,
-Brukner, Mestdagh). The package contains the scoring engine, the computed
+using the stability of uninterrupted matched segments"* The package contains the scoring engine, the computed
 supplementary tables, the figures, and a dependency-free single-probe audit tool
 (command line + browser form).
 
