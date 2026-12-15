@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Z_box,NN single-probe audit</title>
+<style>
+  body { font-family: "Liberation Sans", Arial, sans-serif; margin: 0;
+         background: #f4f3ef; color: #1a1a1a; }
+  header { background: #1a1a1a; color: #faf9f3; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header p { margin: 4px 0 0; font-size: 13px; color: #cfcabf; }
+  main { max-width: 860px; margin: 24px auto; padding: 0 16px 48px; }
+  form { background: #faf9f3; border: 1px solid #dcd8cd; border-radius: 8px;
+         padding: 20px 24px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 4px; }
+  label small { font-weight: 400; color: #6b675e; }
+  textarea, input[type=number] { width: 100%; box-sizing: border-box;
+         font-family: "Liberation Mono", monospace; font-size: 13px;
+         padding: 8px; border: 1px solid #b9b4a7; border-radius: 4px; }
+  textarea { height: 52px; }
+  .row { display: flex; gap: 16px; }
+  .row > div { flex: 1; }
+  button { margin-top: 18px; background: #0279ee; color: #fff; border: 0;
+           padding: 10px 22px; font-size: 15px; border-radius: 5px;
+           cursor: pointer; }
+  button:hover { background: #0268cc; }
+  .err { color: #b00020; font-size: 13px; margin-top: 10px; min-height: 1em; }
+  table { border-collapse: collapse; width: 100%; margin-top: 10px;
+          background: #fff; font-size: 13px; }
+  th, td { border: 1px solid #dcd8cd; padding: 6px 10px; text-align: left; }
+  th { background: #ece9e2; }
+  td.num { text-align: right; font-family: "Liberation Mono", monospace; }
+  .verdict { margin-top: 16px; padding: 12px 16px; border-radius: 6px;
+             font-size: 14px; }
+  .fav  { background: #e7f0e2; border: 1px solid #75a025; }
+  .unfav { background: #f7e6e8; border: 1px solid #b00020; }
+  .islands { font-family: "Liberation Mono", monospace; font-size: 12px; }
+  h2 { font-size: 16px; margin-top: 28px; }
+  .note { font-size: 12px; color: #6b675e; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Z_box,NN single-probe audit</h1>
+  <p>Topology-aware thermodynamic scoring under fixed stringency
+     (Van der Snickt et al.). Runs entirely in your browser; nothing is uploaded.</p>
+</header>
+<main>
+<form id="f" onsubmit="return run(event)">
+  <label>Probe (5'&rarr;3') <small>the oligo you would order</small></label>
+  <textarea id="probe" spellcheck="false">tattgcctacgccacaa</textarea>
+
+  <label>Intended target window <small>e.g. 17 nt around the variant, either orientation</small></label>
+  <textarea id="t1" spellcheck="false"></textarea>
+
+  <label>Off-target window <small>the competing (e.g. WT) window, either orientation</small></label>
+  <textarea id="t2" spellcheck="false"></textarea>
+
+  <div class="row">
+    <div><label>Temperature (&deg;C)</label>
+      <input type="number" id="T" value="60" step="0.1" min="0" max="100"></div>
+    <div><label>[Na<sup>+</sup>] (mM)</label>
+      <input type="number" id="salt" value="1000" step="1" min="1"></div>
+    <div><label>Min retained core k</label>
+      <input type="number" id="k" value="2" step="1" min="1" max="5"></div>
+    <div><label>Loop &sigma; (kcal/mol, optional)</label>
+      <input type="number" id="sigma" placeholder="blank = off" step="0.1" min="0"></div>
+  </div>
+
+  <button type="submit">Audit probe</button>
+  <div class="err" id="err"></div>
+</form>
+
+<div id="out"></div>
+</main>
+
+<script>
+"use strict";
+// Scoring identical to zboxnn.py (SantaLucia 2004 NN set, 1998 salt correction).
+const NN = {AA:[-7.9,-22.2], AT:[-7.2,-20.4], TA:[-6.0,-16.9], CA:[-8.5,-22.7],
+            GT:[-8.4,-22.4], CT:[-7.8,-21.0], GA:[-8.2,-22.2], CG:[-10.6,-27.2],
+            GC:[-9.8,-24.4], GG:[-8.0,-19.9]};
+const INIT_GC = [0.1, -2.8], INIT_AT = [2.3, 4.1], R_GAS = 1.987;
+
+const comp = s => s.replace(/[ACGTN]/g, c => ({A:'T',C:'G',G:'C',T:'A',N:'N'}[c]));
+const revcomp = s => comp(s).split('').reverse().join('');
+
+function islands(probe, ref, k) {
+  probe = probe.toLowerCase(); ref = ref.toLowerCase();
+  const out = []; let start = null;
+  for (let i = 0; i <= probe.length; i++) {
+    const m = i < probe.length && probe[i] === (ref[i] || 'n');
+    if (m && start === null) start = i;
+    if (!m && start !== null) { out.push([start, i - 1]); start = null; }
+  }
+  return out.filter(([s, e]) => {
+    const edges = (s > 0 ? 1 : 0) + (e < probe.length - 1 ? 1 : 0);
+    return Math.max(0, e - s + 1 - edges) >= k;
+  }).map(([s, e]) => {
+    const edges = (s > 0 ? 1 : 0) + (e < probe.length - 1 ? 1 : 0);
+    return {start: s + 1, end: e + 1, length: e - s + 1, edges,
+            core: e - s + 1 - edges, seq: probe.slice(s, e + 1)};
+  });
+}
+
+function boxDHDS(seq, withInit) {
+  seq = seq.toUpperCase();
+  let dH = 0, dS = 0;
+  if (withInit) for (const b of [seq[0], seq[seq.length - 1]]) {
+    const [h, s] = 'GC'.includes(b) ? INIT_GC : INIT_AT; dH += h; dS += s;
+  }
+  for (let i = 0; i < seq.length - 1; i++) {
+    let step = seq.slice(i, i + 2);
+    if (!(step in NN)) step = revcomp(step);
+    dH += NN[step][0]; dS += NN[step][1];
+  }
+  return [dH, dS];
+}
+
+function dG(dH, dS, TC, salt, N) {
+  const TK = TC + 273.15;
+  const dSsalt = 0.368 * Math.max(N - 1, 1) * Math.log(salt / 1000);
+  return dH - TK * (dS + dSsalt) / 1000;
+}
+
+function score(probe, target, TC, salt, k, sigma) {
+  const RT = R_GAS * (TC + 273.15) / 1000;
+  let best = null;
+  for (const [name, ref] of [['revcomp', revcomp(target)], ['complement', comp(target)], ['same strand', target]]) {
+    const isl = islands(probe, ref, k);
+    let Zf = 0, Zn = 0, Zmax = 0, Zl = sigma === null ? null : 0;
+    for (const x of isl) {
+      const [h0, s0] = boxDHDS(x.seq, true), [h1, s1] = boxDHDS(x.seq, false);
+      const z0 = Math.exp(-dG(h0, s0, TC, salt, x.seq.length) / RT);
+      const z1 = Math.exp(-dG(h1, s1, TC, salt, x.seq.length) / RT);
+      Zf += z0; Zn += z1; Zmax = Math.max(Zmax, z0);
+      if (Zl !== null)
+        Zl += Math.exp(-(dG(h0, s0, TC, salt, x.seq.length) + sigma) / RT);
+    }
+    const S = isl.reduce((a, x) => a + x.core * x.core, 0);
+    if (!best || Zf > best.Z) {
+      best = {Z: Zf, Zn, Zmax, Zl, S, isl,
+              Lmax: isl.length ? Math.max(...isl.map(x => x.length)) : 0,
+              n: isl.length, orientation: name};
+    }
+  }
+  return best;
+}
+
+function clean(s) {
+  return s.replace(/\s/g, '').toUpperCase();
+}
+
+function run(ev) {
+  ev.preventDefault();
+  const err = document.getElementById('err');
+  err.textContent = '';
+  const probe = clean(document.getElementById('probe').value);
+  const t1 = clean(document.getElementById('t1').value);
+  const t2 = clean(document.getElementById('t2').value);
+  const TC = +document.getElementById('T').value;
+  const salt = +document.getElementById('salt').value;
+  const k = +document.getElementById('k').value;
+  const sigRaw = document.getElementById('sigma').value.trim();
+  const sigma = sigRaw === '' ? null : +sigRaw;
+  const bad = [...probe, ...t1, ...t2].filter(c => !'ACGTN'.includes(c));
+  if (!probe || !t1 || !t2) { err.textContent = 'All three sequences are required.'; return false; }
+  if (bad.length) { err.textContent = 'Invalid characters: ' + [...new Set(bad)].join(' '); return false; }
+
+  const on = score(probe, t1, TC, salt, k, sigma);
+  const off = score(probe, t2, TC, salt, k, sigma);
+  const RT = R_GAS * (TC + 273.15) / 1000;
+  const ratio = off.Z > 0 ? on.Z / off.Z : Infinity;
+  const log10r = Math.log10(ratio);
+  const dg = -RT * Math.log(ratio);
+  render(probe, TC, salt, k, sigma, on, off, log10r, dg);
+  return false;
+}
+
+function sideTable(name, r) {
+  let isl = r.isl.map(x =>
+    `<tr><td>${x.start}&ndash;${x.end}</td><td class="num">${x.length}</td>` +
+    `<td class="num">${x.edges}</td><td class="num">${x.core}</td>` +
+    `<td class="islands">${x.seq.toUpperCase()}</td></tr>`).join('');
+  if (!isl) isl = '<tr><td colspan="5">no retained islands</td></tr>';
+  return `<h2>${name} <small style="font-weight:400">aligned via ${r.orientation}</small></h2>
+  <table><tr><th>Island position</th><th>Length</th><th>Edges</th>
+    <th>Retained core</th><th>Box sequence</th></tr>${isl}</table>
+  <table><tr><th>Quantity</th><th>Value</th></tr>
+    <tr><td>Retained islands</td><td class="num">${r.n}</td></tr>
+    <tr><td>L_max</td><td class="num">${r.Lmax}</td></tr>
+    <tr><td>S_ECI</td><td class="num">${r.S}</td></tr>
+    <tr><td>Z_box,NN</td><td class="num">${r.Z.toPrecision(6)}</td></tr>
+    <tr><td>Z_max (max-term)</td><td class="num">${r.Zmax.toPrecision(6)}</td></tr>
+    <tr><td>Z_noinit</td><td class="num">${r.Zn.toPrecision(6)}</td></tr>
+    ${r.Zl === null ? '' : `<tr><td>Z_loop</td><td class="num">${r.Zl.toPrecision(6)}</td></tr>`}
+  </table>`;
+}
+
+function render(probe, TC, salt, k, sigma, on, off, log10r, dg) {
+  const fav = dg < 0;
+  document.getElementById('out').innerHTML =
+    sideTable('Intended target (on)', on) + sideTable('Off-target', off) +
+    `<h2>Discrimination</h2>
+    <table><tr><th>Quantity</th><th>Value</th></tr>
+      <tr><td>log10(Z_on / Z_off)</td><td class="num">${log10r.toPrecision(6)}</td></tr>
+      <tr><td>&Delta;G<sub>disc</sub> = &minus;RT ln(Z_on/Z_off) (kcal/mol)</td>
+          <td class="num">${dg.toPrecision(6)}</td></tr></table>
+    <div class="verdict ${fav ? 'fav' : 'unfav'}">
+      Negative &Delta;G<sub>disc</sub> means the intended target is thermodynamically
+      favoured (Z_on &gt; Z_off). Here &Delta;G<sub>disc</sub> = ${dg.toFixed(3)} kcal/mol
+      at T = ${TC}&deg;C, [Na<sup>+</sup>] = ${salt} mM, k = ${k}:
+      the intended target is <strong>${fav ? 'favoured' : 'NOT favoured'}</strong>.
+    </div>
+    <p class="note">Model: SantaLucia 2004 unified NN parameters, SantaLucia 1998 salt
+    correction, edge-corrected retained islands &ge; ${k}${sigma === null ? '' :
+    `, loop-initiation penalty &sigma; = ${sigma} kcal/mol`}.
+    Identical to the command-line tool <code>zboxnn.py</code> shipped with the manuscript.</p>`;
+}
+</script>
+</body>
+</html>
