@@ -1,0 +1,7 @@
+gene,program_1,program_2,spearman,pearson
+KRAS,"ViennaRNA 2.8 (DNA params, free alignment)",primer3 thermodynamic alignment,0.404,0.78
+KRAS,"ViennaRNA 2.8 (DNA params, free alignment)",RNAstructure DuplexFold,0.543,0.879
+KRAS,primer3 thermodynamic alignment,RNAstructure DuplexFold,0.62,0.929
+BRAF,"ViennaRNA 2.8 (DNA params, free alignment)",primer3 thermodynamic alignment,0.615,0.971
+BRAF,"ViennaRNA 2.8 (DNA params, free alignment)",RNAstructure DuplexFold,0.581,0.986
+BRAF,primer3 thermodynamic alignment,RNAstructure DuplexFold,0.571,0.971

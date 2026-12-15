@@ -1,0 +1,11 @@
+gene,model,R2,n,ci_lower,ci_upper
+KRAS,S_ECI,0.4113,605,0.3296,0.4864
+KRAS,folding free energy,0.302,605,0.217,0.3821
+KRAS,"Z_box,NN",0.4653,605,0.3831,0.5394
+KRAS,"Z_box,NN − S_ECI (bootstrap)",0.0533,605,0.0235,0.0815
+KRAS,"Z_box,NN − folding free energy (bootstrap)",0.1626,605,0.0969,0.2271
+BRAF,S_ECI,0.4317,606,0.3404,0.5183
+BRAF,folding free energy,0.4401,606,0.3277,0.5332
+BRAF,"Z_box,NN",0.5011,606,0.4167,0.578
+BRAF,"Z_box,NN − S_ECI (bootstrap)",0.0699,606,0.0381,0.1024
+BRAF,"Z_box,NN − folding free energy (bootstrap)",0.0626,606,-0.0029,0.1369

@@ -1,0 +1,5 @@
+gene,model,out_of_probes,recovered_median,recovered_q25,recovered_q75,median_discordant_Z_better,median_discordant_model_better,mean_discordant_Z_better,mean_discordant_model_better,p_median,p_q25,p_q75,frac_tiebreaks_p_lt_0_05
+KRAS,S_ECI,31,3,3.0,3.0,8,3,7.91,2.68,0.4531,0.2188,0.4531,0.0
+KRAS,folding free energy,31,2,1.0,3.0,8,1,7.8,1.44,0.1309,0.043,0.292,0.264
+BRAF,S_ECI,31,9,8.0,9.0,14,6,13.59,6.17,0.3341,0.2306,0.3341,0.0
+BRAF,folding free energy,31,2,1.0,3.0,15,1,14.85,1.1,0.001,0.0002,0.0047,0.992

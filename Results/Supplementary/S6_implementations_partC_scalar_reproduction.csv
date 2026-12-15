@@ -1,0 +1,21 @@
+gene,comparison,n,spearman_vs_scalar_column,pearson_vs_scalar_column
+KRAS,"published scalar NN, no corrections",606,0.256,0.8403
+KRAS,"published scalar NN, + helix initiation",606,0.358,0.8403
+KRAS,"published scalar NN, + A/T-end correction",606,0.256,0.8403
+KRAS,"published scalar NN, + edge terms",606,0.556,0.8754
+KRAS,"published scalar NN, + mismatch interaction",606,0.685,0.9271
+KRAS,"published scalar NN, edge + mismatch interaction",606,1.0,1.0
+KRAS,"published scalar NN, all corrections",606,1.0,1.0
+KRAS,ViennaRNA 2.8 duplexfold margins,605,0.541,
+KRAS,primer3 thermodynamic alignment margins,605,0.478,
+KRAS,RNAstructure DuplexFold margins,605,0.643,
+BRAF,"published scalar NN, no corrections",606,0.187,0.7732
+BRAF,"published scalar NN, + helix initiation",606,0.187,0.7732
+BRAF,"published scalar NN, + A/T-end correction",606,0.187,0.7732
+BRAF,"published scalar NN, + edge terms",606,0.624,0.8522
+BRAF,"published scalar NN, + mismatch interaction",606,0.631,0.8617
+BRAF,"published scalar NN, edge + mismatch interaction",606,1.0,1.0
+BRAF,"published scalar NN, all corrections",606,1.0,1.0
+BRAF,ViennaRNA 2.8 duplexfold margins,606,0.565,
+BRAF,primer3 thermodynamic alignment margins,606,0.54,
+BRAF,RNAstructure DuplexFold margins,606,0.516,

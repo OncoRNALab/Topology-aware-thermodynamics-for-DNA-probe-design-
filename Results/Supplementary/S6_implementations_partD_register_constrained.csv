@@ -1,0 +1,3 @@
+gene,temp_C,salt_mM,n,spearman_vs_published_column,pearson_vs_published_column,spearman_vs_published_NN_margin,R2_vs_measured
+KRAS,68,1000,575,0.238,0.2666,0.336,0.0007
+BRAF,60,1000,576,0.007,0.4048,0.025,0.0529

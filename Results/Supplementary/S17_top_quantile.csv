@@ -1,0 +1,37 @@
+gene,quantile,model,recovered_median,out_of_probes,recovered_q25,recovered_q75,rate,ci_lower,ci_upper,mcnemar_p_vs_Zbox
+KRAS,top 5%,S_ECI,3,31,3.0,3.0,0.097,0.097,0.129,0.4531
+KRAS,top 5%,folding free energy,2,31,1.0,3.0,0.065,0.0,0.161,0.1309
+KRAS,top 5%,"Z_box,NN",8,31,8.0,9.0,0.258,0.258,0.29,
+KRAS,top 5%,published NN model (dG_NN column),11,31,11.0,11.0,0.355,0.355,0.355,0.9062
+KRAS,top 5%,primer3 alignment,1,31,1.0,2.0,0.032,0.0,0.129,0.0781
+KRAS,top 5%,RNAstructure DuplexFold,0,31,0.0,0.0,0.0,0.0,0.0,0.0156
+KRAS,top 10%,S_ECI,16,61,16.0,16.0,0.262,0.262,0.262,0.4201
+KRAS,top 10%,folding free energy,8,61,6.0,10.0,0.131,0.066,0.213,0.0082
+KRAS,top 10%,"Z_box,NN",23,61,23.0,23.0,0.377,0.377,0.377,
+KRAS,top 10%,published NN model (dG_NN column),29,61,29.0,29.0,0.475,0.475,0.475,0.2188
+KRAS,top 10%,primer3 alignment,6,61,5.0,8.0,0.098,0.033,0.18,0.0018
+KRAS,top 10%,RNAstructure DuplexFold,0,61,0.0,0.0,0.0,0.0,0.0,0.0
+KRAS,top 25%,S_ECI,91,152,91.0,91.0,0.599,0.599,0.599,0.6875
+KRAS,top 25%,folding free energy,49,152,46.0,52.0,0.322,0.263,0.382,0.0
+KRAS,top 25%,"Z_box,NN",95,152,95.0,96.0,0.625,0.625,0.632,
+KRAS,top 25%,published NN model (dG_NN column),94,152,94.0,94.0,0.618,0.618,0.618,1.0
+KRAS,top 25%,primer3 alignment,38,152,35.0,41.0,0.25,0.191,0.316,0.0
+KRAS,top 25%,RNAstructure DuplexFold,13,152,13.0,13.0,0.086,0.086,0.086,0.0
+BRAF,top 5%,S_ECI,9,31,8.0,9.0,0.29,0.258,0.29,0.3341
+BRAF,top 5%,folding free energy,2,31,1.0,3.0,0.065,0.0,0.161,0.001
+BRAF,top 5%,"Z_box,NN",16,31,16.0,16.0,0.516,0.516,0.516,
+BRAF,top 5%,published NN model (dG_NN column),15,31,15.0,15.0,0.484,0.484,0.484,1.0
+BRAF,top 5%,primer3 alignment,1,31,1.0,2.0,0.032,0.0,0.129,0.0005
+BRAF,top 5%,RNAstructure DuplexFold,0,31,0.0,0.0,0.0,0.0,0.0,0.0001
+BRAF,top 10%,S_ECI,23,61,23.0,23.0,0.377,0.377,0.377,0.0384
+BRAF,top 10%,folding free energy,9,61,7.0,10.0,0.148,0.066,0.23,0.0
+BRAF,top 10%,"Z_box,NN",34,61,34.0,34.0,0.557,0.557,0.557,
+BRAF,top 10%,published NN model (dG_NN column),32,61,32.0,32.0,0.525,0.525,0.525,1.0
+BRAF,top 10%,primer3 alignment,6,61,5.0,8.0,0.098,0.033,0.18,0.0
+BRAF,top 10%,RNAstructure DuplexFold,0,61,0.0,0.0,0.0,0.0,0.0,0.0
+BRAF,top 25%,S_ECI,77,152,77.0,78.0,0.507,0.507,0.513,0.0002
+BRAF,top 25%,folding free energy,54,152,50.75,57.0,0.355,0.289,0.414,0.0001
+BRAF,top 25%,"Z_box,NN",91,152,91.0,91.0,0.599,0.592,0.605,
+BRAF,top 25%,published NN model (dG_NN column),87,152,87.0,87.0,0.572,0.572,0.572,0.4375
+BRAF,top 25%,primer3 alignment,38,152,35.0,41.0,0.25,0.191,0.303,0.0
+BRAF,top 25%,RNAstructure DuplexFold,6,152,6.0,6.0,0.039,0.039,0.039,0.0
